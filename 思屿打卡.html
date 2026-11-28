@@ -661,24 +661,67 @@
     }
 
     .lr-check {
-      border: 1px solid var(--border-ink);
-      background: #fffdf7;
-      color: var(--text-main);
+      border: 0;
+      background: transparent;
+      color: #cfc7b7;
       border-radius: 999px;
-      padding: 4px 0;
-      width: 46px;
-      text-align: center;
-      min-height: 26px;
-      font-size: 10.5px;
-      font-family: inherit;
+      padding: 0;
+      width: 20px;
+      height: 20px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      white-space: nowrap;
+    }
+
+    .lr-check svg {
+      width: 13px;
+      height: 13px;
+      display: block;
     }
 
     .lr-check.is-done {
-      background: #eee8d9;
+      background: transparent;
+      color: #e06a2e;
+    }
+
+    .lr-check.is-done svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* 列表模式行尾：打卡 + 设置 */
+    .lr-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .lr-menu {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      padding: 0;
+      border-radius: 6px;
+      background: transparent;
       color: var(--text-sub);
-      border-color: var(--border-soft);
+      cursor: pointer;
+    }
+
+    .lr-menu svg {
+      width: 11px;
+      height: 11px;
+      display: block;
+    }
+
+    .lr-menu:active {
+      background: rgba(43, 41, 37, 0.06);
     }
 
     /* 任务列表弹窗顶部的管理行 */
@@ -2296,6 +2339,30 @@
       color: var(--text-main);
     }
 
+    .rec-unit-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 16px 0 4px;
+    }
+
+    .rec-unit-input {
+      width: 110px;
+      text-align: center;
+      font-size: 12.5px;
+      font-family: inherit;
+      padding: 5px 8px;
+      border: 1px dashed var(--border-ink);
+      border-radius: 10px;
+      background: #fffdf7;
+      color: var(--text-main);
+    }
+
+    .rec-unit-input::placeholder {
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
     .mood-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -2811,6 +2878,9 @@
           <button class="step-btn" id="recPlusBtn" type="button">+1</button>
         </div>
         <div class="preset-chips" id="recQuickChips" style="justify-content:center;"></div>
+        <div class="rec-unit-row" id="recUnitRow">
+          <input class="rec-unit-input" id="recUnitInput" type="text" maxlength="6" placeholder="单位，如 杯 / 分钟 / kg" />
+        </div>
       </div>
 
       <div id="recordTimeArea" style="display:none;text-align:center;margin:12px 0;">
@@ -4316,6 +4386,8 @@
 
       function renderListMode(listEl, sorted) {
         const dates = getWeekDates(TODAY_STR);
+        const GEAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`;
+        const CHECK = `<svg viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M421.775 890.675c60.131-109.856 270.225-306.337 420.244-406.631l58.95-36c23.231-12.544 43.537-21.15 59.738-24.75-46.238-105.412-5.681-191.081 0.9-289.913l0 0c-55.744 28.519-111.994 68.794-166.219 114.694l-62.775 56.419c-180.787 171.281-324.844 382.387-324.844 382.387l-105.581-204.3-239.85 116.606c101.475 36.169 256.725 165.15 359.156 291.431z"></path></svg>`;
         const rowHTML = (task) => {
           const doneToday = isTaskDoneOnDate(task, TODAY_STR);
           return `
@@ -4327,7 +4399,10 @@
                 <div class="lr-week">${buildWeekCellsHTML(task, dates)}</div>
                 ${buildMiniSparkHTML(task, dates)}
               </div>
-              <button class="lr-check${doneToday ? ' is-done' : ''}" type="button" data-action="checkin-today" data-task-id="${task.id}">${doneToday ? '已打 ✓' : '打卡'}</button>
+              <div class="lr-actions">
+                <button class="lr-check${doneToday ? ' is-done' : ''}" type="button" data-action="checkin-today" data-task-id="${task.id}" aria-label="${doneToday ? '已打卡，点击撤销' : '打卡'}">${CHECK}</button>
+                <button class="lr-menu" type="button" data-action="open-menu" data-task-id="${task.id}" aria-label="设置">${GEAR}</button>
+              </div>
             </div>
           `;
         };
@@ -5276,10 +5351,12 @@
         const stepperArea = document.getElementById('recordStepperArea');
         const timeArea = document.getElementById('recordTimeArea');
         const moodArea = document.getElementById('recordMoodArea');
+        const unitRow = document.getElementById('recUnitRow');
         checkArea.style.display = 'none';
         stepperArea.style.display = 'none';
         timeArea.style.display = 'none';
         moodArea.style.display = 'none';
+        if (unitRow) unitRow.style.display = 'none';
 
         const existing = getRecord(task.id, dateStr);
         document.getElementById('recNoteInput').value = getNote(task.id, dateStr);
@@ -5295,14 +5372,22 @@
           syncCheckToggleBtn();
         } else if (task.record_type === 'count' || task.record_type === 'duration' || task.record_type === 'number') {
           stepperArea.style.display = 'block';
+          if (unitRow) {
+            unitRow.style.display = 'flex';
+            document.getElementById('recUnitInput').value = task.unit || '';
+          }
           if (task.record_type === 'number') {
             numIn.step = '0.1';
             minusBtn.textContent = '-0.1';
             plusBtn.textContent = '+0.1';
             numIn.value = existing !== undefined ? existing : findLatestNumericValue(task.id);
             chipsEl.innerHTML = `
+              <button class="preset-chip" type="button" data-rec-delta="-5">-5</button>
+              <button class="preset-chip" type="button" data-rec-delta="-1">-1</button>
               <button class="preset-chip" type="button" data-rec-delta="-0.5">-0.5</button>
               <button class="preset-chip" type="button" data-rec-delta="0.5">+0.5</button>
+              <button class="preset-chip" type="button" data-rec-delta="1">+1</button>
+              <button class="preset-chip" type="button" data-rec-delta="5">+5</button>
             `;
           } else if (task.record_type === 'duration') {
             numIn.step = '5';
@@ -5310,7 +5395,7 @@
             plusBtn.textContent = '+5';
             numIn.value = existing !== undefined ? existing : (task.target_value || 30);
             chipsEl.innerHTML = [15, 30, 45, 60].map((v) =>
-              `<button class="preset-chip" type="button" data-rec-set="${v}">${v}分钟</button>`
+              `<button class="preset-chip" type="button" data-rec-set="${v}">${v}${task.unit || '分钟'}</button>`
             ).join('');
           } else {
             numIn.step = '1';
@@ -5655,6 +5740,14 @@
           const nv = Number(document.getElementById('recNumInput').value);
           if (Number.isNaN(nv) || nv <= 0) setRecord(t.id, recContext.dateStr, null);
           else setRecord(t.id, recContext.dateStr, t.record_type === 'number' ? Number(nv.toFixed(1)) : Math.round(nv));
+          const unitInput = document.getElementById('recUnitInput');
+          if (unitInput) {
+            const unitVal = unitInput.value.trim().slice(0, 6);
+            if (unitVal !== (t.unit || '')) {
+              t.unit = unitVal;
+              safeWriteLS(STORAGE_TASKS, tasks);
+            }
+          }
         }
 
         const noteText = document.getElementById('recNoteInput').value;
