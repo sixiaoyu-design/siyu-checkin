@@ -7,3 +7,5 @@ _minitool/
 效果-*.png
 启动手机访问.bat
 旧版-*.html
+_android/build/
+_android/app/src/main/assets/

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.NoTitleBar">
+        <item name="android:windowBackground">#FCF7EB</item>
+        <item name="android:statusBarColor">#B2C9C0</item>
+    </style>
+</resources>
